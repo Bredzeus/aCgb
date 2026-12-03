@@ -496,10 +496,14 @@ void gpu_transition_mode(gpu_mode_t mode) {
       uint8_t int_flags = gpu_io.load(ADDR_IF);
       SET_BIT(int_flags, INT_VBLANK);
       gpu_io.store(ADDR_IF, int_flags);
+      gpu_window_y_cond = false;
       break;
     case GPU_MODE_OAM:
       memset(gpu_oam_scanline, GPU_OAM_SCANLINE_NONE, GPU_SCREEN_WIDTH);
       gpu_num_oam_available = GPU_NUM_OBJ_PER_SCANLINE;
+      if (gpu_window_y == gpu_lcd_y) {
+        gpu_window_y_cond = true;
+      }
       break;
     case GPU_MODE_DRAW:
       gpu_curr_stall = 12;

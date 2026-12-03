@@ -181,10 +181,7 @@ uint8_t mbc_load_mbc1(uint16_t addr) {
   size_t rom_addr = 0;
   uint8_t val = 0;
   if (addr <= ADDR_ROM0_END) {
-    rom_addr = addr & 0x3FU;
-    if (mbc.mbc1.ram_en && mbc.mbc1.bank_mode) {
-      rom_addr |= (mbc.mbc1.ram_bank << 19);
-    }
+    rom_addr = addr & 0x3FFFU;
     val = rom_load_cb(rom_addr);
   }else if (addr <= ADDR_ROM1_END) {
     uint8_t rom_bank = mbc.mbc1.rom_bank;
@@ -192,7 +189,7 @@ uint8_t mbc_load_mbc1(uint16_t addr) {
     if (rom_bank == 0) {
       rom_bank = 1;
     }
-    rom_addr = (addr & 0x3FFFU) | (rom_bank << 14) | (mbc.mbc1.ram_bank << 19);
+    rom_addr = (addr & 0x3FFFU) | (rom_bank << 14);
     val = rom_load_cb(rom_addr);
   }else if (RANGE_INC(addr, ADDR_EXRAM_START, ADDR_EXRAM_END)) {
     if (mbc.mbc1.ram_en) {
@@ -229,9 +226,9 @@ void mbc_store_mbc1(uint16_t addr, uint8_t val) {
   if (write_ram) {
     size_t rom_addr = 0;
     if (mbc.mbc1.bank_mode) {
-      rom_addr = addr & 0x3F;
+      rom_addr = addr & 0x3FFF;
     }else {
-      rom_addr = (addr & 0x3F) | ((mbc.mbc1.ram_bank & 0x02) << 13);
+      rom_addr = (addr & 0x3FFF) | ((mbc.mbc1.ram_bank & 0x02) << 13);
     }
     ram_store_cb(rom_addr, val);
   }
@@ -523,6 +520,15 @@ void mbc_store_other(uint16_t addr, uint8_t val) {
 void mbc_to_sstr(sstr_t* sstr) {
   bool ok = true;
   switch (mbc_type) {
+    case MBC_TYPE_MBC1:
+      const char mbc1_str[] = "ram en: %u\nrom_bank: %u\nram_bank: %u\nbank_mode: %u\n";
+      if (sstr->size < sizeof(mbc1_str)) {
+        ok &= sstr_resize(sstr, sizeof(mbc1_str));
+      }
+      if (ok) {
+        sstr->len = snprintf(sstr->data, sstr->size, mbc1_str, mbc.mbc1.ram_en, mbc.mbc1.rom_bank, mbc.mbc1.ram_bank, mbc.mbc1.bank_mode);
+      }
+      break;
     case MBC_TYPE_MBC3:
       const char mbc3_str[] = "rom bank: %u\nram bank: %u\n";
       if (sstr->size < sizeof(mbc3_str)) {

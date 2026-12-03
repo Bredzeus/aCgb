@@ -636,16 +636,16 @@ void handle_run(sm83_t* sm83) {
   case SM83_INSTR_ADD_SP_n: {
     const uint8_t n = sm83->io.load(sm83->reg_file.pc);
     sm83->reg_file.pc++;
-    uint16_t carry = sm83->reg_file.sp & ((uint16_t)n);
+    const uint16_t start = sm83->reg_file.sp;
     sm83->reg_file.sp += ((uint16_t)n);
     sm83->reg_file.f &= ~FLAG_ZERO;
     sm83->reg_file.f &= ~FLAG_SUB;
-    if (carry & MASK_CARRY) {
+    if (start > sm83->reg_file.sp) {
       sm83->reg_file.f |= FLAG_CARRY;
     } else {
       sm83->reg_file.f &= ~FLAG_CARRY;
     }
-    if (carry & MASK_HALF_CARRY) {
+    if (start <= 0x0F && sm83->reg_file.sp > 0x0F) {
       sm83->reg_file.f |= FLAG_HALF_CARRY;
     } else {
       sm83->reg_file.f &= ~FLAG_HALF_CARRY;
@@ -991,7 +991,7 @@ void handle_run(sm83_t* sm83) {
         .secondary = val,
         .flags = sm83->reg_file.f
       };
-      sm83_alu_execute(SM83_ALU_OP_ADC, &alu);
+      sm83_alu_execute(SM83_ALU_OP_SUB, &alu);
       sm83->reg_file.a = alu.primary;
       sm83->reg_file.f = alu.flags;
       sm83->cycles++;
@@ -1002,7 +1002,7 @@ void handle_run(sm83_t* sm83) {
         .secondary = val,
         .flags = sm83->reg_file.f
       };
-      sm83_alu_execute(SM83_ALU_OP_ADC, &alu);
+      sm83_alu_execute(SM83_ALU_OP_SBC, &alu);
       sm83->reg_file.a = alu.primary;
       sm83->reg_file.f = alu.flags;
       sm83->cycles++;

@@ -46,6 +46,8 @@
 #define NU_SIZE (ADDR_NU_END - ADDR_NU_START)
 
 #define ADDR_IO_JOYPAD (0xFF00U)
+#define ADDR_IO_SB (0xFF01U)
+#define ADDR_IO_SC (0xFF02U)
 #define ADDR_IO_DIV (0xFF04U)
 #define ADDR_IO_TIMA (0xFF05U)
 #define ADDR_IO_TMA (0xFF06U)

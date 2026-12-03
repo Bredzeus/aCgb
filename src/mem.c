@@ -1,4 +1,5 @@
 #include "mem.h"
+#include <stdio.h>
 
 #define MEM_DMA_TRANSFER_NUM_BYTES (160U)
 
@@ -10,6 +11,8 @@ static uint8_t lram[LRAM_SIZE];
 static uint8_t hram[HRAM_SIZE];
 static uint8_t oam[OAM_SIZE];
 static uint8_t interrupt_enable = 0; // 0xFFFF
+static uint8_t serial_data = 0; // 0xFF01
+static uint8_t serial_control = 0x7e; // 0xFF02
 static uint8_t interrupt_flags = 0xe1; // 0xFF0F
 
 static uint8_t mem_dma_control_reg = 0; // 0xFF46
@@ -78,6 +81,10 @@ uint8_t mem_load(uint16_t addr){
       val = interrupt_flags;
     } else if (addr == ADDR_IO_VRAM_BANK) {
       val = mem_vram_bank;
+    } else if (addr == ADDR_IO_SB) {
+      val = serial_data;
+    } else if (addr == ADDR_IO_SC) {
+      val = serial_control;
     }
   }else if(addr <= ADDR_HRAM_END){
     val = hram[addr - ADDR_HRAM_START];
@@ -127,6 +134,10 @@ void mem_store(uint16_t addr, uint8_t val){
       interrupt_flags = val;
     } else if (addr == ADDR_IO_VRAM_BANK) {
       mem_vram_bank = val;
+    } else if (addr == ADDR_IO_SB) {
+      serial_data = val;
+    } else if (addr == ADDR_IO_SC) {
+      serial_control = val;
     }
   }else if(addr <= ADDR_HRAM_END){
     hram[addr - ADDR_HRAM_START] = val;

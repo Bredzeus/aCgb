@@ -7,9 +7,6 @@
 #define FLAG_HALF_CARRY (1U << 5)
 #define FLAG_CARRY (1U << 4)
 
-#define MASK_HALF_CARRY (1U << 7)
-#define MASK_CARRY (1U << 3)
-
 enum {
   // 0x00
   SM83_INSTR_NOP = 0U,      // NOP
