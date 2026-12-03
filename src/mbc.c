@@ -345,7 +345,7 @@ void mbc_store_mbc3(uint16_t addr, uint8_t val) {
     mbc.mbc3.latch_rtc = val;
   } else if (RANGE_INC(addr, ADDR_EXRAM_START, ADDR_EXRAM_END) && mbc.mbc3.ram_timer_en) {
     if (mbc.mbc3.ram_bank < 0x8U) {
-      size_t ram_addr = (size_t)(addr - ADDR_EXRAM_START) | ((size_t)mbc.mbc3.ram_bank << 16);
+      size_t ram_addr = (size_t)(addr - ADDR_EXRAM_START) | ((size_t)mbc.mbc3.ram_bank << 13);
       ram_store_cb(ram_addr, val);
     } else {
       switch (mbc.mbc3.ram_bank) {
@@ -521,7 +521,7 @@ void mbc_to_sstr(sstr_t* sstr) {
   bool ok = true;
   switch (mbc_type) {
     case MBC_TYPE_MBC1:
-      const char mbc1_str[] = "ram en: %u\nrom_bank: %u\nram_bank: %u\nbank_mode: %u\n";
+      const char mbc1_str[] = "mbc1,\nram en: %u\nrom_bank: %u\nram_bank: %u\nbank_mode: %u\n";
       if (sstr->size < sizeof(mbc1_str)) {
         ok &= sstr_resize(sstr, sizeof(mbc1_str));
       }
@@ -530,7 +530,7 @@ void mbc_to_sstr(sstr_t* sstr) {
       }
       break;
     case MBC_TYPE_MBC3:
-      const char mbc3_str[] = "rom bank: %u\nram bank: %u\n";
+      const char mbc3_str[] = "mbc3,\nrom bank: %u\nram bank: %u\n";
       if (sstr->size < sizeof(mbc3_str)) {
         ok &= sstr_resize(sstr, sizeof(mbc3_str));
       }

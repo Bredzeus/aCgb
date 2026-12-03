@@ -133,7 +133,7 @@ bool rom_save_ram_byte(size_t pos, uint8_t val) {
     return false;
   }
   FILE* file;
-  file = fopen(ram_filepath, "wb");
+  file = fopen(ram_filepath, "ab");
   fseek(file, pos, SEEK_SET);
   fwrite(&val, sizeof(uint8_t), 1, file);
   fclose(file);
@@ -142,7 +142,7 @@ bool rom_save_ram_byte(size_t pos, uint8_t val) {
 
 bool rom_init_ram(void) {
   bool init_ok = true;
-  size_t ram_data_size = 0;
+  ram_data_size = 0;
   switch (rom_info.ram_size) {
     case ROM_RAM_SIZE_8KB:
       ram_data_size = 8192;

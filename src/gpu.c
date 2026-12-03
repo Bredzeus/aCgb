@@ -109,11 +109,8 @@ static cbuf_t gpu_obj_pixel_fifo;
 
 static bool gpu_is_cgb = false;
 static uint16_t gpu_px_x = 0;
-//static uint16_t gpu_screen_x = 0;
 static uint16_t gpu_total_stall = 0;
 static uint16_t gpu_curr_stall = 0;
-static uint8_t gpu_fetcher_px_x = 0;
-static uint8_t gpu_fetcher_px_y = 0;
 static bool gpu_window_y_cond = false;
 static uint16_t gpu_dot_x = 0;
 
@@ -195,7 +192,7 @@ void gpu_run(uint8_t clocks) {
           if (cbuf_size(&gpu_bg_pixel_fifo) == 0) {
             gpu_fetch_bg_pixels();
           }
-          if ((cbuf_size(&gpu_obj_pixel_fifo) == 0) && gpu_oam_scanline[gpu_px_x] != GPU_OAM_SCANLINE_NONE) {
+          if ((cbuf_size(&gpu_obj_pixel_fifo) == 0) && (gpu_oam_scanline[gpu_px_x] != GPU_OAM_SCANLINE_NONE)) {
             gpu_fetch_obj_pixels();
           }
           gpu_render();
@@ -407,7 +404,7 @@ uint16_t gpu_get_dmg_color(gpu_pixel_t* bg_px, gpu_pixel_t* obj_px) {
 
 void gpu_fetch_bg_pixels(void) {
   uint16_t window_x_start = gpu_window_x - 7; // window x offset by 7 for some reason
-  uint16_t window_x_end = gpu_window_x + GPU_SCREEN_WIDTH - 7;
+  uint16_t window_x_end = window_x_start + GPU_SCREEN_WIDTH;
   uint16_t window_y_start = gpu_window_y;
 
   uint16_t tilemap_addr = ADDR_VRAM_TILEMAP0_START;
@@ -421,17 +418,16 @@ void gpu_fetch_bg_pixels(void) {
   }
 
   uint8_t x_coord = 0;
+  uint8_t y_coord = 0;
+  uint8_t y_px_offset = 0;
   if (gpu_window_y_cond && (gpu_px_x >= window_x_start)) {
     x_coord = (gpu_px_x - window_x_start) / 8;
-  } else {
-    x_coord = (gpu_view_x / 8 + gpu_fetcher_px_x) & 0x1F;
-  }
-
-  uint8_t y_coord = 0;
-  if (gpu_window_y_cond && (gpu_px_x >= window_x_start)) {
+    y_px_offset = (gpu_lcd_y - window_y_start) % 8;
     y_coord = (gpu_lcd_y - window_y_start) / 8;
   } else {
-    y_coord = (gpu_lcd_y + gpu_view_y) & 0xFF;
+    x_coord = (gpu_px_x + gpu_view_x) / 8;
+    y_px_offset = (gpu_lcd_y + gpu_view_y) % 8;
+    y_coord = (gpu_lcd_y + gpu_view_y) / 8;
   }
 
   // todo: check that access isn't blocked
@@ -440,9 +436,9 @@ void gpu_fetch_bg_pixels(void) {
 
   uint16_t tile_data_addr = 0;
   if (GET_BIT(gpu_lcd_control, GPU_LCDC_BG_WIN_TILE_DATA)) {
-    tile_data_addr = ADDR_VRAM_BLOCK0_START + (tile_idx * GPU_BYTES_PER_TILE) + (gpu_fetcher_px_y * 2);
+    tile_data_addr = ADDR_VRAM_BLOCK0_START + ((uint16_t)tile_idx * GPU_BYTES_PER_TILE) + (y_px_offset * 2);
   } else {
-    tile_data_addr = (uint16_t)(ADDR_VRAM_BLOCK2_START + ((int16_t)tile_idx * GPU_BYTES_PER_TILE) + (gpu_fetcher_px_y * 2));
+    tile_data_addr = (uint16_t)((int32_t)ADDR_VRAM_BLOCK2_START + (int32_t)((int8_t)tile_idx * (int16_t)GPU_BYTES_PER_TILE) + (int32_t)(y_px_offset * 2));
   }
 
   gpu_pixel_t px = {0};
@@ -467,7 +463,7 @@ void gpu_fetch_bg_pixels(void) {
   for (uint8_t i = 0; i < 8; i++) {
     // push to fifo, msb first
     uint8_t color = (tile_data_low >> (7 - i)) & 0x01U;
-    color |= (tile_data_high >> (7 - i) & 0x01U) << 0x1U;
+    color |= ((tile_data_high >> (7 - i)) & 0x01U) << 0x1U;
     px.color = (gpu_color_index_t)color;
     cbuf_write(&gpu_bg_pixel_fifo, &px);
   }
