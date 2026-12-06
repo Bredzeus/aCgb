@@ -133,9 +133,9 @@ bool rom_save_ram_byte(size_t pos, uint8_t val) {
     return false;
   }
   FILE* file;
-  file = fopen(ram_filepath, "ab");
+  file = fopen(ram_filepath, "r+b");
   fseek(file, pos, SEEK_SET);
-  fwrite(&val, sizeof(uint8_t), 1, file);
+  fputc(val, file);
   fclose(file);
   return true;
 }
@@ -180,6 +180,8 @@ bool rom_init_ram(void) {
       } else {
         fwrite(ram_data, sizeof(uint8_t), ram_data_size, file);
       }
+    } else {
+      fread(ram_data, sizeof(uint8_t), ram_data_size, file);
     }
     fclose(file);
   }

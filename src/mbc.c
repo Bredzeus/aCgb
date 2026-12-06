@@ -307,7 +307,7 @@ uint8_t mbc_load_mbc3(uint16_t addr) {
     val = rom_load_cb(rom_addr);
   } else if (RANGE_INC(addr, ADDR_EXRAM_START, ADDR_EXRAM_END) && mbc.mbc3.ram_timer_en){
     if (mbc.mbc3.ram_bank < 0x8U) {
-      rom_addr = (size_t)(addr - ADDR_EXRAM_START) | ((size_t)mbc.mbc3.ram_bank << 16);
+      rom_addr = (size_t)(addr - ADDR_EXRAM_START) | ((size_t)mbc.mbc3.ram_bank << 13);
       val = ram_load_cb(rom_addr);
     } else {
       switch (mbc.mbc3.ram_bank) {
